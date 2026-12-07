@@ -1,10 +1,7 @@
 # 云端构建并发布 GitHub Pages：
 # 1. 在 GitHub 的 runner 上抓取图库素材（原站下载，本仓库不含素材）
 # 2. 以瘦身模式构建 dist（POSEWEAR_SLIM=1，无 o/ 原图，压回 Pages 1GB 上限内）
-# 3. 发布到 GitHub Pages
-#
-# 注意：画图源 Flow2API 是 HTTP 地址，浏览器会拦截 HTTPS 页面对它的请求。
-# 请在本仓库 Settings → Pages 关闭 Enforce HTTPS，然后用 http:// 地址访问本站。
+# 3. 发布到 GitHub Pages 与 Cloudflare Pages（含服务端 /api/paint 口令门）
 name: Build & Deploy Pages
 
 on:
@@ -33,7 +30,7 @@ jobs:
       - name: Fetch gallery assets (thumbs + medium)
         run: python -X utf8 scripts/fetch-assets.py --no-orig
       - name: Build dist (slim)
-        run: python -X utf8 build.py
+        run: python -X utf8 build.py --allow-partial
         env:
           POSEWEAR_SLIM: '1'
           POSEWEAR_SITE: ${{ vars.POSEWEAR_SITE || format('https://{0}.github.io/{1}', github.repository_owner, github.event.repository.name) }}
@@ -52,7 +49,7 @@ jobs:
         uses: actions/deploy-pages@v4
 
   # Cloudflare Pages 发布（仓库变量 CF_DEPLOY=1 时启用）：画图源是 HTTP，GitHub Pages 强制 HTTPS
-  # 会拦截混合内容，需要经 Pages Functions 的 /api/proxy 转发，故正式站点部署在 Cloudflare Pages。
+  # 会拦截混合内容，需要经 Pages Functions 的 /api/paint 与 /api/proxy 转发，故正式站点部署在 Cloudflare Pages。
   deploy-cf:
     needs: build
     if: ${{ vars.CF_DEPLOY == '1' }}
@@ -77,6 +74,7 @@ jobs:
           echo "site contents:"; ls site | head -5
       - name: Inject server-side paint config (from Secrets, never committed)
         run: |
+          mkdir -p site/functions/api functions/api
           cat > functions/api/paint.config.js <<'HEADER'
           // 由 CI 生成（.gitignore 忽略）：画图上游地址、密钥与口令，只存在于部署产物
           HEADER
@@ -85,11 +83,12 @@ jobs:
           export const F2A_KEY = '${F2A_KEY}';
           export const PAINT_PASS = '${PAINT_PASS}';
           EOF
+          cp functions/api/paint.config.js site/functions/api/paint.config.js
         env:
           F2A_BASE: ${{ secrets.F2A_BASE }}
           F2A_KEY: ${{ secrets.F2A_KEY }}
           PAINT_PASS: ${{ secrets.PAINT_PASS }}
-      - name: Deploy to Cloudflare Pages (with /api proxy function)
+      - name: Deploy to Cloudflare Pages (with /api functions)
         run: npx wrangler@4 pages deploy site --project-name "$CF_PROJECT" --branch main --commit-dirty true
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

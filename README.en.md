@@ -1,128 +1,219 @@
 <div align="center">
 
+<br>
+
+<img src="docs/logo.svg" width="64" alt="PoseWear">
+
+# PoseWear
+
+**Visual reference library & browser creative studio for drawing, photography, and AI image generation**
+
+12 curated libraries · 5,700+ references · Bilingual Chinese & English prompts · Zero accounts, zero subscriptions.
+
+[![Live demo](https://img.shields.io/badge/demo-posewear.pages.dev-ff2442?style=flat)](https://posewear.pages.dev/)
+[![12 libraries](https://img.shields.io/badge/libraries-12%20%C2%B7%205%2C700%2B-111111?style=flat)](#twelve-libraries-at-a-glance)
+[![GitHub release](https://img.shields.io/github/v/release/atuizz/posewear?style=flat&color=111111)](CHANGELOG.md)
+[![License: MIT](https://img.shields.io/badge/license-MIT-111111?style=flat)](LICENSE)
+[![GitHub stars](https://img.shields.io/github/stars/atuizz/posewear?style=flat&color=111111)](https://github.com/atuizz/posewear/stargazers)
+
+**[Live Site](https://posewear.pages.dev/)** · [Highlights](#highlights) · [Libraries](#twelve-libraries-at-a-glance) · [Generation Modes](#three-ways-to-generate) · [Run Locally](#run-locally) · [简体中文](README.md) · [日本語](README.ja.md) · [Tiếng Việt](README.vi.md) · [Türkçe](README.tr.md) · [Changelog](CHANGELOG.md)
+
+<br>
+
 <img src="docs/banner.jpg" alt="Portrait + pose + outfit = result" width="900">
 
-<sub>The result is an AI-generated example using a portrait, pose and outfit from the galleries as references. Source images belong to their authors; see Acknowledgements.</sub>
-
-<img src="docs/logo.svg" width="72" alt="PoseWear">
-
-# PoseWear 衣姿
-
-Pose, outfit and portrait reference galleries with bilingual prompts, plus a bring-your-own-key AI try-on studio that runs in your browser.
-
-[![License: MIT](https://img.shields.io/badge/license-MIT-black)](LICENSE)
-[![Cloudflare Pages](https://img.shields.io/badge/Cloudflare-Pages-f38020?logo=cloudflare&logoColor=white)](https://pages.cloudflare.com/)
-[![Live demo](https://img.shields.io/badge/demo-posewear.pages.dev-ff2442)](https://posewear.pages.dev)
-[![GitHub stars](https://img.shields.io/github/stars/atuizz/posewear?style=flat&color=black)](https://github.com/atuizz/posewear/stargazers)
-
-[Live demo](https://posewear.pages.dev) · [Features](#features) · [Quick start](#quick-start) · [Deploy](#deploy) · [FAQ](#faq) · [中文](README.md)
-
-<img src="docs/home.jpg" alt="Home" width="900">
+<sub>Example generated from a PoseWear portrait, pose, and outfit. Source image rights belong to their respective creators; see Sources and licenses below.</sub>
 
 </div>
 
-## Features
+> [!CAUTION]
+> **Beware of impostors**: official access is only via [posewear.pages.dev](https://posewear.pages.dev/) and this repository — free, with no accounts and no paid plans. PoseWear has no Windows or Android app, and is never distributed as an exe/apk through any file-sharing service. Sites such as `posewear.cn` and `posewear.art` claiming to be official, offering exe/apk downloads, or asking you to sign in or pay are impersonators — do not download, sign in, pay, or enter an API key there.
 
-- **Five galleries**: poses (multi-angle line sketches), depth poses (hotlinked depth maps), outfits (by season and type), anime outfits (anime-style looks), and portraits (face references, CC0). Every image has a Chinese description and an English prompt you can copy.
-- **Search and filters**: search in Chinese or English, filter by category, sort, or pick a random image. Each item has its own static page for sharing.
-- **Try-on studio**: upload a photo, pick an outfit and a pose, then generate. You can also generate without a photo. It supports several outputs per run, a before/after slider, and single or zip download.
-- **Generation history**: stored locally in IndexedDB. You can view, delete or clear items, and undo.
-- **Clear errors**: an invalid key, a rate limit, a timeout or a safety block each get their own message and a suggested next step.
-- **Reduce false safety blocks**: on by default. The studio rewrites its prompt into a neutral e-commerce try-on description without changing the outfit or pose. Turn it off to send the prompt as is.
-- Favorites, recent items and prompt combos, all stored locally; an 18+ toggle with age confirmation; PWA and offline support; dark mode; a Chinese/English UI.
+---
 
-### Providers
+## Highlights
 
-| Provider | You need | Default model | Notes |
-|---|---|---|---|
-| OpenAI | API key (gpt-image requires a verified org) | gpt-image-1 | images/edits with multiple references; strictest moderation |
-| Gemini | Google AI Studio key | gemini-2.5-flash-image | a.k.a. Nano Banana |
-| Doubao Seedream | Volcengine Ark key | doubao-seedream-4-0-250828 | routed through the site proxy by default for CORS |
-| Custom relay | Base URL, key and model | any | OpenAI-compatible; choose edits (multipart) or generations (JSON) |
+### Infinite Spatial Canvas Studio · Semantic Wires, Sticky Notes & Try-On
 
-## Changelog
+<p align="center">
+  <img src="docs/studio-en.jpg" alt="Infinite Spatial Canvas Studio with draggable reference cards, prompt-linked sticky notes, semantic wires, and output preview hub" width="900">
+</p>
 
-### 2026-11-19 · Anime outfits library
+The static reference board is now a **true pan-and-zoom Infinite Spatial Canvas** — fusing a PureRef-style visual moodboard with a live multi-reference AI studio:
 
-- New **Anime outfits** tab: 1,320 anime-style outfits from COSTUME-ANIME-DB by [@giaaibusi](https://x.com/giaaibusi), in the same 8 categories as the outfit library (spring 197 / summer 237 / autumn 230 / winter 232 / lingerie 197 / party 36 / swimwear 52 / sexy 139), each with Chinese and English prompts.
-- Lingerie and sexy categories (336 items) are treated as adult content: hidden by default behind the 18+ toggle (984 public items).
-- Anime outfits support the full outfit feature set: category / colour / item filters, search suggestions, favourites, recent views, prompt combos, bilingual detail pages and sitemap; the try-on studio can pick anime outfits directly from the garment step.
-- Homepage announcement bar and anime counts added; `scripts/fetch-assets.py` gains an `anime` source (and now also fetches the outfit thumbnails it used to miss).
+- **Smooth Pan & Cursor-Centered Zoom**: wheel zoom (`35%–240%`), drag-to-pan, one-key Fit to View (`0`), Auto-Arrange (`Tidy`), and full-bleed **Zen Focus Canvas** mode
+- **Draggable & Resizable Spatial Cards**: dedicated sections for portraits, outfits, poses, **hairstyles, and scenes** (each supporting library picks and local drag-and-drop uploads); every card shows its send index (`1 / 2 / 3`) and angle, drags smoothly on an 8px snap grid, resizes from its corner handle, and offers a quick hover bar (replace / cycle angle / canvas mirror / remove)
+- **Prompt-Linked Art-Direction Sticky Notes**: double-click empty canvas or click `+ Note` to jot lighting, framing, or mood notes — toggle `↳ Prompt` to inject them live into the AI prompt with an automatic flow connector
+- **Semantic Bézier Wires & Live Output Hub**: subtle curved wires connect all references and linked notes into an aspect-ratio-accurate **Output Frame**; finished renders pin directly onto the canvas for side-by-side iteration and one-click **Use as original**
+- **Studio Recipes & Multi-Ecosystem Export**: save reusable character/outfit/scene sets as named **Recipes** (with **Keep pose** character swaps & JSON backup); choose from **12 art styles**, **9 camera shots**, **negative prompts**, **Copy PNG to clipboard**, and one-click **Midjourney / SD·NovelAI / Structured JSON** prompt export
 
-### 2026-10-31 · Depth poses
+---
 
-- New **Depth poses** tab: 288 sets / 1,439 hotlinked depth-pose images; two-person images sit behind the 18+ toggle.
+### Side-by-Side Reference Compare (2–4 Items) · 3-Tone Notan & Silhouette
 
-## Screenshots
+<p align="center">
+  <img src="docs/compare-en.jpg" alt="Side-by-side 4-item reference compare studio with synced composition grid, mirror, Notan, silhouette, and inline angles" width="900">
+</p>
 
-| Studio | Dark mode | Mobile |
-|:---:|:---:|:---:|
-| <img src="docs/studio.jpg" width="420" alt="Studio"> | <img src="docs/dark.jpg" width="420" alt="Dark mode"> | <img src="docs/mobile.jpg" width="180" alt="Mobile"> |
+<p align="center">
+  <img src="docs/lightbox-en.jpg" alt="Artist lightbox inspection studio with live line-art and depth split compare and composition grid" width="900">
+</p>
 
-## Quick start
+Every pose comes paired with a **line sketch** and a **matching depth map** from the exact same camera angle. Flip any card in place, compare **2–4 references side by side** (from batch mode, floating dock, or `⌘K`), or inspect in the lightbox:
 
-You need Python 3.9+ with Pillow. Tests and deploys also need Node.js 18+.
+- **`Z` / Double-click**: 2× zoom with drag-to-pan for folds, hands, and perspective details
+- **`H` Mirror & `G` Composition Grid**: check symmetry and proportions across rule-of-thirds and center-axis guides (synced across all cards in Compare Studio)
+- **`B` Grayscale / 3-Tone Notan & Auto Color Palette**: cycle through Grayscale → 3-tone Notan value blocks → Off, plus auto-extracted 5-swatch real `#HEX` palettes (one click to copy)
+- **`U` Silhouette Check**: pure inline SVG filter checks silhouette readability (works on hotlinked images with zero CORS issues, auto-inverted for depth maps)
+- **`V` Split Compare**: drag a live curtain between line art and depth map from the same angle
 
-```bash
-git clone https://github.com/atuizz/posewear.git && cd posewear
-pip install pillow
-python3 scripts/fetch-assets.py   # downloads data and images from the original galleries (several GB)
-python3 build.py                  # outputs dist/
-python3 -m http.server 8787 -d dist
+---
+
+<table>
+  <tr>
+    <td width="33.3%" valign="top">
+      <img src="docs/home-en.jpg" alt="Outfit library with visual color swatch filters"><br>
+      <b>Visual Color Swatches & Bilingual Prompts</b><br>
+      <sub>Filter outfits by real color swatches; copying any card or set includes exact-angle public image links.</sub>
+    </td>
+    <td width="33.3%" valign="top">
+      <img src="docs/dark-en.jpg" alt="Dark mode gallery and floating workspace dock"><br>
+      <b>Dark Canvas & Floating Workspace</b><br>
+      <sub>Collect references without leaving the gallery, compare side by side, edit prompts, and generate on the spot.</sub>
+    </td>
+    <td width="33.3%" valign="top">
+      <img src="docs/mobile-en.jpg" alt="Mobile touch browsing and card flip"><br>
+      <b>Built for Touch & Mobile</b><br>
+      <sub>Flip poses, switch angles, assemble sets, and use the overflow-free compact studio cleanly down to 320px.</sub>
+    </td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <b>Fullscreen Gesture Drawing Studio</b><br>
+      Launch a distraction-free timed practice session from your current filtered gallery—with <code>30s / 60s / 2m / 5m</code> timers, <code>5 / 10 / 20 / Endless</code> decks, optional chime, mirror / grid / 3-tone Notan / silhouette / depth-flip tools, and a clickable session recap sheet.
+    </td>
+    <td width="50%" valign="top">
+      <b>Local History with Reference Traceability</b><br>
+      Generated outputs stay in your browser’s IndexedDB with mode filters (Try-on / Generate), prompt/model search, clickable thumbnails of the exact references used inside the lightbox, single downloads, and batch ZIP export.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <b>Global Command Palette (⌘K) & Fast Picker</b><br>
+      Press <code>⌘K</code> / <code>Ctrl+K</code> anywhere to jump across all 12 libraries, infinite canvas tools, Recipes, Compare Studio, Gesture Practice, or themes & languages; the picker adds category chips, Favorites-only filtering, and drag-and-drop uploads.
+    </td>
+    <td width="50%" valign="top">
+      <b>5-Language UI & Zero-Account Privacy</b><br>
+      Native UI switching across Simplified Chinese, English, Japanese, Vietnamese, and Turkish (independent from prompt language); favorites, recipes, canvas layout, and API keys stay strictly in your browser.
+    </td>
+  </tr>
+</table>
+
+---
+
+## Twelve Libraries at a Glance
+
+| Group | Libraries | Items | Highlights |
+| :--- | :--- | :---: | :--- |
+| **Movement** | Poses · Depth poses | `288` × 2 | Paired line sketches and depth maps, multiple angles, in-place card flip, side-by-side compare & split curtain |
+| **People** | Portraits · Expressions · Hairstyles | `1,499` / `95` / `122` | CC0 fictional portraits, ICT-FaceKit expression intensity filters, multi-color hairstyle variants |
+| **Wardrobe** | Outfits · Anime outfits · Historical dress | `1,407` / `1,760` / `57` | Visual color swatches & garment filters spanning contemporary, anime, and period outfits |
+| **Setting** | Scenes · Lighting · Props · Furniture | `64` / `50` / `32` / `41` | Multi-angle environments, lighting setups, props, and furniture for full scene composition |
+
+---
+
+## Three Ways to Generate
+
+| Mode | Best For | How It Works |
+| :--- | :--- | :--- |
+| **Cloud API Key** | Fastest setup & 2026 multi-image models | Connect OpenAI (`gpt-image-2.5` / `1`), Gemini (`gemini-nano-banana-2.1` / `3.1`), Seedream `5.5 / 5.0`, or **5 one-click custom relay presets** (xAI Grok, FLUX.2, Qwen-Image, Gemini Relay, Local Gateway). Send directly or via the site proxy (`http`/`https`, any port). |
+| **Local Engine** | Full privacy & zero API cost | Connect **ComfyUI** or **stable-diffusion.cpp** (`sd-server`) running on your own machine—images never leave your device. Ships with img2img, **ControlNet Depth**, and **3-ref Qwen-Image-Edit** ComfyUI templates. [Setup guide →](docs/local-engines.md) |
+| **AI Agent (MCP)** | Automated reference hunting in Codex / Claude | Ships a read-only stdio MCP server and reference-picking skill so your agent can search all 12 libraries, pick exact angles, and assemble briefs with image links. [MCP guide →](mcp/README.md) |
+
+```sh
+# Connect the MCP server (Codex example)
+codex mcp add posewear -- node "$PWD/mcp/server.mjs"
 ```
 
-Set `POSEWEAR_RAW` to use a different asset folder, and `POSEWEAR_SITE` to set your own site URL for the sitemap and share links.
+> Then just ask: “Find a side-view sitting pose with a spring outfit — give me the prompt and reference links.”
 
-## Deploy
+---
 
-The repository ships without assets, so build locally first, then upload `dist/` to Cloudflare Pages:
+## Run Locally
 
-```bash
-npm install && npx wrangler login
-POSEWEAR_SITE=https://<project>.pages.dev python3 build.py
-npx wrangler pages deploy dist --project-name <project>
+Requires **Node.js 22.12+** — no bundler, no database:
+
+```sh
+git clone https://github.com/atuizz/posewear.git
+cd posewear
+npm ci
+npm start
 ```
 
-`functions/api/proxy.js` is deployed as a Pages Function that only forwards API requests. Adding a rate-limit rule for `/api/proxy` is recommended.
+Open `http://127.0.0.1:8787/`. Browsing, favorites, and copying require no account or API key; catalogs load from the public site on first open and images load on demand.
 
-## Tests
+- **No accounts**: zero sign-ups, zero server-side tracking
+- **Browser-local state**: favorites, recipes, canvas layout, settings, and API keys stay in `localStorage`; history stays in IndexedDB
+- **Clean removal**: clearing site data removes all local data immediately
 
-The Playwright tests mock every provider endpoint, so no real key is needed. They cover success, a bad key, rate limits, 5xx errors, timeouts, cancel, safety blocks and multiple outputs.
+<details>
+<summary><b>Keyboard Shortcuts</b></summary>
 
-```bash
-npm install && npx playwright install chromium
-python3 -m http.server 8787 -d dist &
-node tests/v12.js && node tests/v13.js
+| Key | Action |
+| :---: | :--- |
+| `⌘K` / `Ctrl+K` | Open global Command Palette (libraries, search, Infinite Canvas, Recipes, Compare, Gesture Studio) |
+| `/` | Focus search |
+| `R` | Pick a random reference |
+| `T` | Toggle light / dark theme (works in gallery & lightbox) |
+| `L` | Switch reference description language (ZH / EN) |
+| `1` – `9` | Jump across libraries |
+| `←` `→` / `↑` `↓` | Lightbox: previous / next item, switch camera angle |
+| `Z` / `H` / `G` / `B` / `U` / `V` | Lightbox / Compare: 2× zoom / mirror / grid / grayscale & 3-tone Notan / silhouette / depth compare |
+| `0` / `Space` + drag | Infinite Canvas: fit to view / pan canvas (`Space` pauses/resumes Gesture Studio) |
+| `F` / `A` / `C` / `S` | Lightbox: favorite / add to set / copy prompt / share link |
+| `Esc` | Close lightbox, Compare, Recipes, Gesture Studio, Command Palette, or exit Zen Focus |
+
+</details>
+
+---
+
+## Development & Tests
+
+Pure static architecture: **vanilla JS + Python build + Cloudflare Pages** (no framework, no bundler). See [AGENTS.md](AGENTS.md) for asset setup, build steps, and deployment checks.
+
+```sh
+# Offline regression suite (14 suites — works cleanly from source with no asset archive)
+npm run test:offline
+
+# Full site regression suite (against local preview or staging build)
+npm test
 ```
 
-## FAQ
+Current release **v1.6.0** (2026-12-03) · [Full changelog](CHANGELOG.md)
 
-**Is my API key safe?** It stays in your browser's localStorage. Requests go straight to the provider. They only go through `/api/proxy` if you turn on proxy forwarding or use a custom relay; the proxy forwards requests as they are and never stores keys or images.
+---
 
-**Why was my image blocked?** Providers moderate both the input photos and the output. Real photos with revealing outfits are the most likely to be blocked, and OpenAI is the strictest. The rewrite option reduces false positives on normal outfits. It does not bypass moderation of prohibited content.
+## Sources and Licenses
 
-**Can I use the images?** No images are included in this repo. All assets belong to their original authors, so check each source site's terms. The portrait gallery is CC0.
+Code, UI copy, and build scripts are licensed under [MIT](LICENSE). Self-hosting, forking, packaging as a client, or commercial operation are all allowed — **with one condition: do not use the PoseWear name, do not impersonate the official project, and credit the source**.
 
-## Contributing
+Image rights are separate from the code license: some upstream galleries below restrict commercial use or redistribution. Clear rights with the original creators before any commercial use, at your own risk.
 
-Issues and PRs are welcome. Run `python3 build.py` and both test files before you open a PR, and add screenshots for UI changes. Please don't commit any assets or keys.
+| Libraries | Source & License |
+| :--- | :--- |
+| Poses, depth poses, outfits, anime outfits | ギア / [@giaaibusi](https://x.com/giaaibusi) — contact the creator before commercial use or redistribution. [Sketches](https://ai-pose-gallery.pages.dev/) · [Depth](https://ai-pose-depth-gallery.pages.dev/) · [Outfits](https://ai-costume-gallery.pages.dev/) · [Anime outfits](https://ai-costume-anime-gallery.pages.dev/) |
+| Portraits | Fictional AI portraits by @agi_aibusi (CC0); please avoid bulk unmodified reposts. [AI Portrait Gallery](https://ai-portrait-gallery.pages.dev/) |
+| Hairstyles & selected anime outfits | たき AI / CharaDB — tags CC0, images hotlinked from source. [CharaDB](https://charadb-2fi.pages.dev/) |
+| Expressions | WaveSpeed AI Emotion Gallery; head model ICT-FaceKit (© USC Institute for Creative Technologies, MIT) |
+| Historical dress, scenes, lighting, props, furniture | Shisei / wquguru (CC0 1.0) |
 
-## Acknowledgements
+<div align="center">
 
-[AI Pose Gallery](https://ai-pose-gallery.pages.dev/) · [AI Costume Gallery](https://ai-costume-gallery.pages.dev/) · [AI Costume Anime Gallery](https://ai-costume-anime-gallery.pages.dev/) by [@giaaibusi](https://x.com/giaaibusi) · [AI Pose Depth Gallery](https://ai-pose-depth-gallery.pages.dev/) by [ギア / @giaaibusi](https://x.com/giaaibusi) (hotlinked, unofficial Chinese index; images are not in this repo) · [AI Portrait Gallery](https://ai-portrait-gallery.pages.dev/) by [@agi_aibusi](https://x.com/agi_aibusi) (CC0) · [wzc520pyfm/gen-ai-pose-image](https://github.com/wzc520pyfm/gen-ai-pose-image) · [paipiange/nvzhuang](https://github.com/paipiange/nvzhuang)
+<br>
 
-## License and asset boundaries
+<sub>Inspired by <a href="https://github.com/wzc520pyfm/gen-ai-pose-image">gen-ai-pose-image</a> and <a href="https://github.com/paipiange/nvzhuang">nvzhuang</a> — thank you.</sub>
 
-| What | In this repo? | License |
-|---|---|---|
-| Code, UI copy, build scripts | Yes | [MIT](LICENSE) |
-| Pose and outfit images and data | No — downloaded by `fetch-assets.py` | Owned by [@giaaibusi](https://x.com/giaaibusi) ([AI Pose Gallery](https://ai-pose-gallery.pages.dev/) / [AI Costume Gallery](https://ai-costume-gallery.pages.dev/) / [AI Costume Anime Gallery](https://ai-costume-anime-gallery.pages.dev/)); no open license is stated |
-| Portrait images | No — same as above | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) by [@agi_aibusi](https://x.com/agi_aibusi) ([AI Portrait Gallery](https://ai-portrait-gallery.pages.dev/)) |
-| Depth-pose images | No — hotlinked with `<img>` from [AI Pose Depth Gallery](https://ai-pose-depth-gallery.pages.dev/) | Owned by [ギア / @giaaibusi](https://x.com/giaaibusi). This repo only has the text metadata and Chinese names |
-| Depth-pose text metadata | Yes, `depth/packs/` | Japanese text belongs to the original author; Chinese names are ours |
-| README screenshots | Yes | The pictures shown belong to their authors as above |
-
-- MIT covers the code only, not any image or data.
-- To repost, use commercially or redistribute pose/outfit images, ask the author @giaaibusi first and follow the source site's terms.
-- Portraits are CC0: free to use, modify and sell without credit. They are AI-generated fictional people — don't use them to impersonate real people. The author asks that they not be bulk-reposted as-is.
-- If you deploy your own copy, keep the source and author credits on the pages.
+</div>

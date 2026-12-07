@@ -1,5 +1,6 @@
 # 构建产物与素材（素材不随仓库分发，见 scripts/fetch-assets.py）
 dist/
+dist-assets/
 assets-raw/
 raw/
 # 依赖与本地状态
@@ -18,5 +19,7 @@ tests/screenshots/
 indexnow.key
 urls.txt
 .indexnow-state.json
+# 画图服务端配置（CI 从 GitHub Secrets 生成，含上游地址/密钥/口令，不入仓库）
+functions/api/paint.config.js
 # 画图服务端配置（CI 从 GitHub Secrets 生成，含上游地址/密钥/口令，不入仓库）
 functions/api/paint.config.js
