@@ -115,6 +115,7 @@
     style: LS('wbStyle') || 'keep',
     shot: LS('wbShot') || 'auto',
     q: LS('wbQ') || '',
+    think: LS('wbThink') || '',
     bm: LS('wbBm') || 'each',
     pl: LS('wbPl') || 'en',
     keepBg: LS('wbKeepBg') ?? true,
@@ -798,6 +799,10 @@
       $('#wbQW').hidden = cfg.prov !== 'flow2api';
       $('#wbQ').value = W.q;
     }
+    if ($('#wbThinkW')) {
+      $('#wbThinkW').hidden = cfg.prov !== 'flow2api';
+      $('#wbThink').value = W.think;
+    }
     $('#wbStyles').innerHTML = STYLES.map(s => `<button class="chip ${W.style === s[0] ? 'on' : ''}" data-style="${s[0]}">${s[1]}</button>`).join('');
     $('#wbKeepBg').checked = W.keepBg;
     $('#wbKeepBg').closest('label').hidden = G || !hasPerson();
@@ -986,6 +991,10 @@
     } else if (e.target.id === 'wbQ') {
       W.q = e.target.value;
       SV('wbQ', W.q);
+      render();
+    } else if (e.target.id === 'wbThink') {
+      W.think = e.target.value;
+      SV('wbThink', W.think);
       render();
     } else if (e.target.id === 'wbShot') {
       W.shot = Object.hasOwn(SHOTS, e.target.value) ? e.target.value : 'auto';
@@ -1892,6 +1901,10 @@
               signal: request.signal,
               ratio: batch.ar,
               quality: W.q,
+              thinkingLevel: W.think,
+              onProgress: text => {
+                if (text && !opts.quick) stage(text.replace(/\s+/g, ' ').slice(0, 48));
+              },
               settings,
               model: modelOf(settings),
               checkpoint: localPreset ? settings.checkpoint : null,

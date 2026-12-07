@@ -5,7 +5,7 @@ window.PoseWearImageProviders = (() => {
   const providers = {
     flow2api: {
       name: 'Flow2API 画图', base: '', model: 'gemini-3.1-flash-image',
-      models: ['gemini-3.1-flash-image', 'gemini-3.1-flash-image-2k', 'gemini-3.1-flash-image-4k', 'gemini-3.1-flash-lite-image', 'gemini-3.1-flash-image-square', 'gemini-3.1-flash-image-portrait', 'gemini-3.1-flash-image-landscape', 'gemini-3.1-flash-lite-image-square']
+      models: ['gemini-3.1-flash-image', 'gemini-3.1-flash-lite-image', 'gemini-3.0-pro-image', 'gemini-3.1-flash-image-square', 'gemini-3.1-flash-image-two-three', 'gemini-3.1-flash-image-three-four', 'gemini-3.1-flash-image-portrait', 'gemini-3.1-flash-image-landscape', 'gemini-3.1-flash-image-landscape-2k', 'gemini-3.1-flash-image-landscape-4k']
     },
     openai: {
       name: 'OpenAI', base: 'https://api.openai.com/v1', model: 'gpt-image-1',
@@ -38,7 +38,24 @@ window.PoseWearImageProviders = (() => {
   const seedreamSizes = { auto: '1728x2304', '2:3': '1664x2496', '3:4': '1728x2304', '9:16': '1440x2560', '1:1': '2048x2048', '4:3': '2304x1728', '16:9': '2560x1440' };
   const textOnlyWarning = '当前模型未接收参考图，本次仅按提示词生成。';
 
-  const f2aRatios = { auto: 'square', '1:1': 'square', '2:3': 'portrait', '9:16': 'portrait', '3:4': 'three-four', '4:3': 'four-three', '16:9': 'landscape' };
+  const f2aRatios = {
+    auto: 'square',
+    '1:1': 'square',
+    '16:9': 'landscape',
+    '9:16': 'portrait',
+    '4:3': 'four-three',
+    '3:4': 'three-four',
+    '2:3': 'two-three',
+    '3:2': 'three-two',
+    '4:5': 'four-five',
+    '5:4': 'five-four',
+    '21:9': 'ultrawide',
+    '1:4': 'one-four',
+    '4:1': 'four-one',
+    '1:8': 'one-eight',
+    '8:1': 'eight-one',
+  };
+  const f2aSlugRe = /-(landscape|portrait|square|four-three|three-four|two-three|three-two|four-five|five-four|ultrawide|one-four|four-one|one-eight|eight-one)(-(2k|4k))?$/;
 
   function f2aModel(model, ratio, quality) {
     const q = quality || '';
@@ -48,7 +65,7 @@ window.PoseWearImageProviders = (() => {
       const suffix = q.includes('4k') ? '-4k' : q.includes('2k') ? '-2k' : '';
       return base + '-' + (f2aRatios[ratio] || 'square') + suffix;
     }
-    if (/-(square|portrait|landscape|four-three|three-four)(-(2k|4k))?$/.test(base)) return base;
+    if (f2aSlugRe.test(base)) return base;
     let suffix = '';
     const match = base.match(/-(2k|4k)$/);
     if (match) {
@@ -123,9 +140,9 @@ window.PoseWearImageProviders = (() => {
   };
 
   function apiError(reply, data, settings) {
-    const detail = data?.error?.message || data?.message || reply.statusText;
+    const detail = data?.error?.message || data?.detail || data?.message || reply.statusText;
     const message = redact(typeof detail === 'string' ? detail : JSON.stringify(detail), settings.key);
-    const requestId = data?.error?.request_id || reply.headers.get('x-request-id');
+    const requestId = data?.error?.request_id || reply.headers?.get?.('x-request-id');
     const blocked = safetyError(message, data, requestId, settings.key);
     if (blocked) {
       blocked.status = reply.status;
@@ -138,6 +155,9 @@ window.PoseWearImageProviders = (() => {
       return error;
     }
     let reason = statusMessages[reply.status] || '请求失败（HTTP ' + reply.status + '）';
+    if (data?.error?.outcome_unknown) {
+      reason = '请求中断或超时，结果未知（可能已在后台完成，请稍后重试）';
+    }
     const unsupported = message.match(/Argument not supported:\s*(\w+)/i);
     if (/API_KEY_INVALID|API key not valid|invalid api key|Incorrect API key|AuthenticationError|InvalidApiKey/i.test(message + ' ' + JSON.stringify(data))) {
       reason = statusMessages[401];
@@ -146,7 +166,7 @@ window.PoseWearImageProviders = (() => {
     }
     const error = Error(message);
     error.status = reply.status;
-    error.zh = reason + (message ? '\n服务商返回：' + message.slice(0, 300) : '');
+    error.zh = reason + (message ? '\n服务商返回：' + message.slice(0, 300) : '') + (requestId ? `\n请求 ID：${requestId}` : '');
     return error;
   }
 
@@ -160,14 +180,25 @@ window.PoseWearImageProviders = (() => {
     if (settings.prov === 'flow2api') {
       const pass = (settings.pass || '').trim();
       if (!pass) throw Error('请输入画图口令');
-      const reply = await fetch('/api/paint', { headers: { 'x-paint-pass': pass }, signal });
+      const headers = { 'x-paint-pass': pass };
+      const [reply, statusReply] = await Promise.all([
+        fetch('/api/paint', { headers, signal }),
+        fetch('/api/paint?action=status', { headers, signal }).catch(() => null),
+      ]);
       const data = await reply.json().catch(() => null);
       if (!reply.ok) {
         if (reply.status === 403) throw Error('口令不正确，请检查后重试');
-        throw Error(data?.error?.message || ('连接失败（HTTP ' + reply.status + '）'));
+        throw Error(data?.error?.message || data?.detail || ('连接失败（HTTP ' + reply.status + '）'));
       }
       const ids = (data?.data || []).map(entry => entry.id);
-      return '连接成功：画图源可用，共 ' + ids.length + ' 个模型';
+      let extra = '';
+      if (statusReply?.ok) {
+        const st = await statusReply.json().catch(() => null);
+        if (st && typeof st.available_tokens === 'number') {
+          extra = ` · 可用账号 ${st.available_tokens}/${st.active_tokens ?? st.total_tokens ?? st.available_tokens}`;
+        }
+      }
+      return '连接成功：画图源可用，共 ' + ids.length + ' 个模型' + extra;
     }
     const gemini = protocol(settings) === 'gemini';
     const path = gemini ? '/models/' + encodeURIComponent(model) : '/models';
@@ -220,6 +251,12 @@ window.PoseWearImageProviders = (() => {
 
   async function fetchImageBlob(url, job) {
     let reply = await fetch(url, { signal: job.signal }).catch(() => null);
+    if (!reply?.ok && job.settings.prov === 'flow2api') {
+      reply = await fetch('/api/paint?img=' + encodeURIComponent(url), {
+        signal: job.signal,
+        headers: { 'x-paint-pass': job.settings.pass || '' },
+      }).catch(() => null);
+    }
     if (!reply?.ok) reply = await fetch('/api/proxy', {
       signal: job.signal, headers: { 'x-target-url': url, 'x-proxy-kind': 'image' }
     }).catch(() => null);
@@ -238,12 +275,18 @@ window.PoseWearImageProviders = (() => {
   }
 
   async function generateChat(job) {
+    const used = job.images.slice(0, 8);
+    const warn = job.images.length > 8 ? 'Flow2API 参考图最多 8 张，已只发送前 8 张。' : '';
     const parts = [];
-    for (const image of job.images) {
+    for (const image of used) {
       parts.push({ type: 'image_url', image_url: { url: await dataURL(image) } });
     }
     parts.push({ type: 'text', text: job.prompt });
     const model = f2aModel(job.model, job.ratio, job.quality);
+    const body = { model, messages: [{ role: 'user', content: parts }], stream: true };
+    if (job.thinkingLevel && /^(minimal|low|medium|high)$/.test(job.thinkingLevel)) {
+      body.thinking_level = job.thinkingLevel;
+    }
     const reply = await fetch('/api/paint', {
       method: 'POST',
       signal: job.signal,
@@ -251,7 +294,7 @@ window.PoseWearImageProviders = (() => {
         'Content-Type': 'application/json',
         'x-paint-pass': job.settings.pass || '',
       },
-      body: JSON.stringify({ model, messages: [{ role: 'user', content: parts }], stream: true }),
+      body: JSON.stringify(body),
     });
     if (!reply.ok) {
       const data = await reply.json().catch(() => null);
@@ -274,15 +317,20 @@ window.PoseWearImageProviders = (() => {
           if (!/^data:/.test(line)) continue;
           const payload = line.slice(5).trim();
           if (payload === '[DONE]') continue;
-          try {
-            const chunk = JSON.parse(payload);
-            const delta = chunk.choices?.[0]?.delta;
-            if (delta?.content) text += delta.content;
-          } catch {}
+          let chunk;
+          try { chunk = JSON.parse(payload); } catch { continue; }
+          if (chunk.error) throw apiError(reply, chunk, job.settings);
+          const delta = chunk.choices?.[0]?.delta;
+          if (delta?.reasoning_content && job.onProgress) {
+            const note = String(delta.reasoning_content).trim();
+            if (note) job.onProgress(note);
+          }
+          if (delta?.content) text += delta.content;
         }
       }
     } else {
       const data = await reply.json().catch(() => null);
+      if (data?.error) throw apiError(reply, data, job.settings);
       text = data?.choices?.[0]?.message?.content || '';
     }
     job.signal.throwIfAborted();
@@ -292,7 +340,7 @@ window.PoseWearImageProviders = (() => {
       error.zh = '画图服务没有返回图片' + (text ? '\n模型回复：' + text.slice(0, 300) : '（响应为空，请稍后重试）');
       throw error;
     }
-    return { blob: await fetchImageBlob(match[1], job) };
+    return { blob: await fetchImageBlob(match[1], job), warn };
   }
 
   async function generateLocal(job) {

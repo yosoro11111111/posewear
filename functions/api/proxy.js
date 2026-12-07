@@ -4,7 +4,7 @@
 // ③ 结果图片只从官方结果 CDN 下载；④ 每 IP 频率限制；⑤ 只转发服务商必需的请求头。
 const API_PATH=/^\/(api\/v3|v\d+(beta|alpha)?)\/(images\/(edits|generations)|models(\/[^/]+(:generateContent)?)?)$/;
 const OFFICIAL=[/^api\.x\.ai$/,/^api\.openai\.com$/,/^generativelanguage\.googleapis\.com$/,/^ark\.[a-z0-9-]+\.volces\.com$/,/^ark\.[a-z0-9-]+\.bytepluses\.com$/];
-const IMG_HOSTS=[/^oaidalleapiprodscus\.blob\.core\.windows\.net$/,/(^|\.)volces\.com$/,/(^|\.)bytepluses\.com$/,/(^|\.)googleusercontent\.com$/,/^flow-content\.google$/,/^flow\.yosoro\.site$/];
+const IMG_HOSTS=[/^oaidalleapiprodscus\.blob\.core\.windows\.net$/,/(^|\.)volces\.com$/,/(^|\.)bytepluses\.com$/,/(^|\.)googleusercontent\.com$/,/^flow-content\.google$/];
 const FORWARD = ['accept', 'content-type', 'authorization', 'x-goog-api-key'];
 // 每个 isolate 的内存限流（尽力而为）；正式防护建议在 Cloudflare 控制台为 /api/proxy 加速率限制规则。
 const RL=new Map(),WIN=60e3,MAX_API=20,MAX_IMG=40;
@@ -26,7 +26,7 @@ export async function onRequest(ctx){const {request}=ctx;
   const ip=request.headers.get('cf-connecting-ip')||'0';
   const img=request.headers.get('x-proxy-kind')==='image';
   if(img){if(request.method!=='GET')return j(405,'图片下载只支持 GET');
-    if((t.port&&!(t.hostname==='flow.yosoro.site'&&t.port==='8000'))||!IMG_HOSTS.some(r=>r.test(t.hostname)))return j(403,'该图片地址不在允许范围内');
+    if(t.port||!IMG_HOSTS.some(r=>r.test(t.hostname)))return j(403,'该图片地址不在允许范围内');
     if(await over(ip,'img',ctx))return j(429,'请求过于频繁，请稍后再试');
     const r=await fetch(t.toString(),{redirect:'manual'}).catch(()=>null);const ct=r&&r.headers.get('content-type')||'';
     if(!r||!r.ok||!/^image\//.test(ct))return j(502,'结果图片下载失败');return new Response(r.body,{headers:{'content-type':ct,'cache-control':'no-store','x-content-type-options':'nosniff'}})}
