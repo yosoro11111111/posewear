@@ -26,11 +26,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - run: pip install Pillow
       - name: Fetch gallery assets (thumbs + medium)
         run: python -X utf8 scripts/fetch-assets.py --no-orig
+      - name: Fetch extension libraries (hair, scenes, expressions, lights, props, furniture, dynasties)
+        run: node scripts/fetch-extensions.mjs
       - name: Build dist (slim)
-        run: python -X utf8 build.py --allow-partial
+        run: python -X utf8 build.py
         env:
           POSEWEAR_SLIM: '1'
           POSEWEAR_SITE: ${{ vars.POSEWEAR_SITE || format('https://{0}.github.io/{1}', github.repository_owner, github.event.repository.name) }}
